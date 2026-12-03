@@ -7,13 +7,7 @@ import { useI18n } from "@/lib/i18n";
 const LAST_KEY = "contact:last-sent";
 type Errors = Partial<Record<keyof ContactInput, string>>;
 
-export function ContactForm({
-  nameLabel,
-  formspreeEndpoint,
-}: {
-  nameLabel?: string;
-  formspreeEndpoint?: string;
-} = {}) {
+export function ContactForm({ nameLabel }: { nameLabel?: string } = {}) {
   const { language, t } = useI18n();
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -36,10 +30,26 @@ export function ContactForm({
       const nextErrors: Errors = {};
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as keyof ContactInput;
-        if (key === "name") nextErrors[key] ??= issue.code === "too_small" ? t.contact.validation.nameMin : t.contact.validation.nameMax;
-        if (key === "email") nextErrors[key] ??= issue.code === "too_big" ? t.contact.validation.emailMax : t.contact.validation.emailInvalid;
-        if (key === "subject") nextErrors[key] ??= issue.code === "too_small" ? t.contact.validation.subjectMin : t.contact.validation.subjectMax;
-        if (key === "message") nextErrors[key] ??= issue.code === "too_small" ? t.contact.validation.messageMin : t.contact.validation.messageMax;
+        if (key === "name")
+          nextErrors[key] ??=
+            issue.code === "too_small"
+              ? t.contact.validation.nameMin
+              : t.contact.validation.nameMax;
+        if (key === "email")
+          nextErrors[key] ??=
+            issue.code === "too_big"
+              ? t.contact.validation.emailMax
+              : t.contact.validation.emailInvalid;
+        if (key === "subject")
+          nextErrors[key] ??=
+            issue.code === "too_small"
+              ? t.contact.validation.subjectMin
+              : t.contact.validation.subjectMax;
+        if (key === "message")
+          nextErrors[key] ??=
+            issue.code === "too_small"
+              ? t.contact.validation.messageMin
+              : t.contact.validation.messageMax;
       }
       setErrors(nextErrors);
       return;
@@ -57,52 +67,28 @@ export function ContactForm({
       console.warn("[contact_messages] Impossible de lire la limite d'envoi locale.", error);
     }
     if (!canSubmitAgain(lastSentAt, Date.now())) {
-      setFormError(
-        t.contact.cooldown,
-      );
+      setFormError(t.contact.cooldown);
       return;
     }
 
     isSubmitting.current = true;
     setStatus("sending");
     try {
-      if (formspreeEndpoint) {
-        const submission = new FormData();
-        for (const [key, value] of Object.entries(parsed.data)) {
-          submission.set(key, value);
-        }
-        const response = await fetch(formspreeEndpoint, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: submission,
-        });
-        if (!response.ok) {
-          console.error("[contact_formspree] Échec de l'envoi.", `HTTP ${response.status} ${response.statusText}`);
-          setFormError(t.contact.failed);
-          setStatus("idle");
-          return;
-        }
-      } else {
-        const supabase = getSupabase();
-        if (!supabase) {
-          setFormError(
-            t.contact.unavailable,
-          );
-          setStatus("idle");
-          return;
-        }
+      const supabase = getSupabase();
+      if (!supabase) {
+        setFormError(t.contact.unavailable);
+        setStatus("idle");
+        return;
+      }
 
-        const { error } = await supabase.from("contact_messages").insert(parsed.data);
-        if (error) {
-          console.error("[contact_messages] Échec de l'enregistrement.", error.message);
-          setFormError(
-            error.message.includes("rate_limited")
-              ? t.contact.rateLimited
-              : t.contact.failed,
-          );
-          setStatus("idle");
-          return;
-        }
+      const { error } = await supabase.from("contact_messages").insert(parsed.data);
+      if (error) {
+        console.error("[contact_messages] Échec de l'enregistrement.", error.message);
+        setFormError(
+          error.message.includes("rate_limited") ? t.contact.rateLimited : t.contact.failed,
+        );
+        setStatus("idle");
+        return;
       }
 
       try {
@@ -140,9 +126,7 @@ export function ContactForm({
       >
         <CheckCircle2 className="mx-auto h-10 w-10 text-accent" />
         <h3 className="mt-4 font-display text-3xl">{t.contact.sentTitle}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.contact.sentDescription}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.contact.sentDescription}</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
@@ -232,11 +216,7 @@ export function ContactForm({
         disabled={!isHydrated || status === "sending"}
         className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
       >
-        {status === "sending"
-          ? t.contact.sending
-          : isHydrated
-            ? t.contact.send
-            : t.contact.loading}{" "}
+        {status === "sending" ? t.contact.sending : isHydrated ? t.contact.send : t.contact.loading}{" "}
         <Send className="h-4 w-4" />
       </button>
     </form>

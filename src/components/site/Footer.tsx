@@ -12,6 +12,7 @@ import { contactPhoneQuery, profileQuery, settingsQuery, socialQuery } from "@/l
 import { getLinkedInLink, getSocialPlatform, isLinkedInLabel } from "@/lib/social";
 import { useI18n, localizedText } from "@/lib/i18n";
 import { PortfolioLogo } from "@/components/site/PortfolioLogo";
+import { trackAnalyticsClick } from "@/lib/analytics";
 
 export function Footer() {
   const { language, t } = useI18n();
@@ -101,6 +102,7 @@ export function Footer() {
             <li>
               <Link
                 to="/cv"
+                onClick={() => trackAnalyticsClick("cv")}
                 aria-current={pathname === "/cv" ? "page" : undefined}
                 className="site-nav-link hover:text-foreground"
               >
@@ -123,7 +125,11 @@ export function Footer() {
           <ul className="space-y-2 text-muted-foreground">
             {profile?.email && (
               <li>
-                <a href={`mailto:${profile.email}`} className="hover:text-foreground">
+                <a
+                  href={`mailto:${profile.email}`}
+                  onClick={() => trackAnalyticsClick("email")}
+                  className="hover:text-foreground"
+                >
                   {profile.email}
                 </a>
               </li>
@@ -148,6 +154,11 @@ export function Footer() {
               <li>
                 <a
                   href={linkedin.url}
+                  onClick={() => {
+                    if (getSocialPlatform(linkedin.url) === "linkedin") {
+                      trackAnalyticsClick("linkedin");
+                    }
+                  }}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t.footer.linkedin}
@@ -164,6 +175,11 @@ export function Footer() {
                 <li key={l.id}>
                   <a
                     href={l.url}
+                    onClick={() => {
+                      if (getSocialPlatform(l.url) === "linkedin") {
+                        trackAnalyticsClick("linkedin");
+                      }
+                    }}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 hover:text-foreground"

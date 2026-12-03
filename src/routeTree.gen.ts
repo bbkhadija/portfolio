@@ -18,6 +18,7 @@ import { Route as CvRouteImport } from './routes/cv'
 import { Route as ParcoursRouteImport } from './routes/parcours'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCertificationsRouteImport } from './routes/admin.certifications'
 import { Route as AdminCompetencesRouteImport } from './routes/admin.competences'
 import { Route as AdminContactRouteImport } from './routes/admin.contact'
 import { Route as AdminCvRouteImport } from './routes/admin.cv'
@@ -29,6 +30,8 @@ import { Route as AdminProfilRouteImport } from './routes/admin.profil'
 import { Route as AdminProjetsRouteImport } from './routes/admin.projets'
 import { Route as AdminRealisationsRouteImport } from './routes/admin.realisations'
 import { Route as AdminReseauxRouteImport } from './routes/admin.reseaux'
+import { Route as AdminRessourcesRouteImport } from './routes/admin.ressources'
+import { Route as AdminStatistiquesRouteImport } from './routes/admin.statistiques'
 import { Route as ProjetsIndexRouteImport } from './routes/projets.index'
 import { Route as ProjetsSlugRouteImport } from './routes/projets.$slug'
 
@@ -75,6 +78,11 @@ const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCertificationsRoute = AdminCertificationsRouteImport.update({
+  id: '/certifications',
+  path: '/certifications',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCompetencesRoute = AdminCompetencesRouteImport.update({
@@ -132,6 +140,16 @@ const AdminReseauxRoute = AdminReseauxRouteImport.update({
   path: '/reseaux',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRessourcesRoute = AdminRessourcesRouteImport.update({
+  id: '/ressources',
+  path: '/ressources',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStatistiquesRoute = AdminStatistiquesRouteImport.update({
+  id: '/statistiques',
+  path: '/statistiques',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ProjetsIndexRoute = ProjetsIndexRouteImport.update({
   id: '/projets/',
   path: '/projets/',
@@ -152,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/cv': typeof CvRoute
   '/parcours': typeof ParcoursRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/competences': typeof AdminCompetencesRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/cv': typeof AdminCvRoute
@@ -163,6 +182,8 @@ export interface FileRoutesByFullPath {
   '/admin/projets': typeof AdminProjetsRoute
   '/admin/realisations': typeof AdminRealisationsRoute
   '/admin/reseaux': typeof AdminReseauxRoute
+  '/admin/ressources': typeof AdminRessourcesRoute
+  '/admin/statistiques': typeof AdminStatistiquesRoute
   '/projets/$slug': typeof ProjetsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/projets/': typeof ProjetsIndexRoute
@@ -175,6 +196,7 @@ export interface FileRoutesByTo {
   '/cv': typeof CvRoute
   '/parcours': typeof ParcoursRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/competences': typeof AdminCompetencesRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/cv': typeof AdminCvRoute
@@ -186,6 +208,8 @@ export interface FileRoutesByTo {
   '/admin/projets': typeof AdminProjetsRoute
   '/admin/realisations': typeof AdminRealisationsRoute
   '/admin/reseaux': typeof AdminReseauxRoute
+  '/admin/ressources': typeof AdminRessourcesRoute
+  '/admin/statistiques': typeof AdminStatistiquesRoute
   '/projets/$slug': typeof ProjetsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/projets': typeof ProjetsIndexRoute
@@ -200,6 +224,7 @@ export interface FileRoutesById {
   '/cv': typeof CvRoute
   '/parcours': typeof ParcoursRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/admin/certifications': typeof AdminCertificationsRoute
   '/admin/competences': typeof AdminCompetencesRoute
   '/admin/contact': typeof AdminContactRoute
   '/admin/cv': typeof AdminCvRoute
@@ -211,6 +236,8 @@ export interface FileRoutesById {
   '/admin/projets': typeof AdminProjetsRoute
   '/admin/realisations': typeof AdminRealisationsRoute
   '/admin/reseaux': typeof AdminReseauxRoute
+  '/admin/ressources': typeof AdminRessourcesRoute
+  '/admin/statistiques': typeof AdminStatistiquesRoute
   '/projets/$slug': typeof ProjetsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/projets/': typeof ProjetsIndexRoute
@@ -226,6 +253,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/parcours'
     | '/reinitialiser-mot-de-passe'
+    | '/admin/certifications'
     | '/admin/competences'
     | '/admin/contact'
     | '/admin/cv'
@@ -237,6 +265,8 @@ export interface FileRouteTypes {
     | '/admin/projets'
     | '/admin/realisations'
     | '/admin/reseaux'
+    | '/admin/ressources'
+    | '/admin/statistiques'
     | '/projets/$slug'
     | '/admin/'
     | '/projets/'
@@ -249,6 +279,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/parcours'
     | '/reinitialiser-mot-de-passe'
+    | '/admin/certifications'
     | '/admin/competences'
     | '/admin/contact'
     | '/admin/cv'
@@ -260,6 +291,8 @@ export interface FileRouteTypes {
     | '/admin/projets'
     | '/admin/realisations'
     | '/admin/reseaux'
+    | '/admin/ressources'
+    | '/admin/statistiques'
     | '/projets/$slug'
     | '/admin'
     | '/projets'
@@ -273,6 +306,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/parcours'
     | '/reinitialiser-mot-de-passe'
+    | '/admin/certifications'
     | '/admin/competences'
     | '/admin/contact'
     | '/admin/cv'
@@ -284,6 +318,8 @@ export interface FileRouteTypes {
     | '/admin/projets'
     | '/admin/realisations'
     | '/admin/reseaux'
+    | '/admin/ressources'
+    | '/admin/statistiques'
     | '/projets/$slug'
     | '/admin/'
     | '/projets/'
@@ -367,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/certifications': {
+      id: '/admin/certifications'
+      path: '/certifications'
+      fullPath: '/admin/certifications'
+      preLoaderRoute: typeof AdminCertificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/competences': {
       id: '/admin/competences'
       path: '/competences'
@@ -444,6 +487,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReseauxRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/ressources': {
+      id: '/admin/ressources'
+      path: '/ressources'
+      fullPath: '/admin/ressources'
+      preLoaderRoute: typeof AdminRessourcesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/statistiques': {
+      id: '/admin/statistiques'
+      path: '/statistiques'
+      fullPath: '/admin/statistiques'
+      preLoaderRoute: typeof AdminStatistiquesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/projets/': {
       id: '/projets/'
       path: '/projets'
@@ -462,6 +519,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminCertificationsRoute: typeof AdminCertificationsRoute
   AdminCompetencesRoute: typeof AdminCompetencesRoute
   AdminContactRoute: typeof AdminContactRoute
   AdminCvRoute: typeof AdminCvRoute
@@ -473,10 +531,13 @@ interface AdminRouteChildren {
   AdminProjetsRoute: typeof AdminProjetsRoute
   AdminRealisationsRoute: typeof AdminRealisationsRoute
   AdminReseauxRoute: typeof AdminReseauxRoute
+  AdminRessourcesRoute: typeof AdminRessourcesRoute
+  AdminStatistiquesRoute: typeof AdminStatistiquesRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCertificationsRoute: AdminCertificationsRoute,
   AdminCompetencesRoute: AdminCompetencesRoute,
   AdminContactRoute: AdminContactRoute,
   AdminCvRoute: AdminCvRoute,
@@ -488,6 +549,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProjetsRoute: AdminProjetsRoute,
   AdminRealisationsRoute: AdminRealisationsRoute,
   AdminReseauxRoute: AdminReseauxRoute,
+  AdminRessourcesRoute: AdminRessourcesRoute,
+  AdminStatistiquesRoute: AdminStatistiquesRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

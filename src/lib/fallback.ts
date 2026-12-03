@@ -17,6 +17,8 @@ export const fallbackProfile: Profile = {
   full_name: "Kadidiatou Souaré",
   job_title: "Référente Digitale",
   job_title_en: "Digital Project Coordinator",
+  professional_status: null,
+  professional_status_visible: false,
   tagline: null,
   tagline_en:
     "Creative and versatile, I explore the many ways digital media can bring ideas to life.",
@@ -30,6 +32,7 @@ export const fallbackProfile: Profile = {
   about_values: null,
   about_goals: null,
   photo_url: null,
+  hero_photo_2_url: null,
   about_photo_url: null,
   logo_url: null,
   email: null,
@@ -53,6 +56,9 @@ export const fallbackSettings: SiteSettings = {
   og_image_url: null,
   show_phone: false,
   show_cv_button: true,
+  maintenance_enabled: false,
+  maintenance_message: "Le site est en cours de maintenance. Merci de revenir bientôt.",
+  maintenance_message_en: "The site is currently undergoing maintenance. Please check back soon.",
   contact_intro: null,
   contact_intro_en: null,
 };

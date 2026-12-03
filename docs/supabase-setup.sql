@@ -42,6 +42,11 @@ create table if not exists public.profiles (
   id int primary key default 1 check (id = 1),
   full_name text not null default 'Kadidiatou Souaré',
   job_title text not null default 'Référente Digitale',
+  professional_status text check (
+    professional_status is null
+    or professional_status in ('employed', 'internship', 'available', 'freelance')
+  ),
+  professional_status_visible boolean not null default false,
   tagline text,
   short_bio text,
   about_intro text,
@@ -219,7 +224,10 @@ end $$;
 -- ---------- Droits d'accès (GRANT) ----------
 revoke all privileges on table public.profiles from public, anon;
 revoke select (cv_url, cv_path) on table public.profiles from public, anon;
-grant select (id, full_name, job_title, tagline, short_bio, about_intro, photo_url, email, cv_visible)
+grant select (
+  id, full_name, job_title, professional_status, professional_status_visible,
+  tagline, short_bio, about_intro, photo_url, email, cv_visible
+)
   on table public.profiles to anon;
 grant select on public.profiles to authenticated;
 grant select on public.site_settings, public.skills, public.projects,

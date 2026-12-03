@@ -24,7 +24,7 @@ function submitForm() {
   fireEvent.click(screen.getByRole("button", { name: /envoyer le message/i }));
 }
 
-function renderContactForm(props: { nameLabel?: string; formspreeEndpoint?: string } = {}) {
+function renderContactForm(props: { nameLabel?: string } = {}) {
   return render(
     <LanguageProvider>
       <ContactForm {...props} />
@@ -98,68 +98,6 @@ describe("ContactForm", () => {
       subject: "Proposition",
       message: "Bonjour, je souhaite échanger.",
     });
-  });
-
-  it("envoie les champs à Formspree et bloque les doubles soumissions", async () => {
-    const endpoint = "https://formspree.io/f/mwlojjbb";
-    let resolveRequest:
-      ((response: { ok: boolean; status: number; statusText: string }) => void) | undefined;
-    const request = vi.fn(
-      (..._args: Parameters<typeof fetch>) =>
-        new Promise<{ ok: boolean; status: number; statusText: string }>((resolve) => {
-          resolveRequest = resolve;
-        }),
-    );
-    vi.stubGlobal("fetch", request);
-    renderContactForm({ nameLabel: "Nom complet", formspreeEndpoint: endpoint });
-    fillForm();
-    submitForm();
-
-    const form = screen.getByRole("button", { name: /envoi en cours/i }).closest("form");
-    if (!form) throw new Error("Formulaire de contact introuvable.");
-    fireEvent.submit(form);
-    expect(request).toHaveBeenCalledTimes(1);
-
-    if (!resolveRequest) throw new Error("La requête Formspree n'a pas démarré.");
-    resolveRequest({ ok: true, status: 200, statusText: "OK" });
-    expect(await screen.findByRole("status")).toHaveTextContent("Merci pour votre message !");
-    expect(request).toHaveBeenCalledWith(
-      endpoint,
-      expect.objectContaining({
-        method: "POST",
-        headers: { Accept: "application/json" },
-      }),
-    );
-    const requestOptions = request.mock.calls[0]?.[1];
-    if (!(requestOptions?.body instanceof FormData)) {
-      throw new Error("Les données du formulaire ne sont pas envoyées au format FormData.");
-    }
-    expect(Object.fromEntries(requestOptions.body.entries())).toEqual({
-      name: "Awa Diop",
-      email: "awa@example.com",
-      subject: "Proposition",
-      message: "Bonjour, je souhaite échanger.",
-    });
-    expect(getSupabase).not.toHaveBeenCalled();
-  });
-
-  it("affiche une erreur lorsque Formspree refuse l'envoi", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 422,
-        statusText: "Unprocessable Entity",
-      }),
-    );
-    renderContactForm({ nameLabel: "Nom complet", formspreeEndpoint: "https://formspree.io/f/mwlojjbb" });
-    fillForm();
-    submitForm();
-
-    expect(
-      await screen.findByText("L'envoi a échoué. Vérifiez votre connexion et réessayez."),
-    ).toBeInTheDocument();
-    expect(getSupabase).not.toHaveBeenCalled();
   });
 
   it("conserve les champs et affiche une erreur si l'enregistrement échoue", async () => {

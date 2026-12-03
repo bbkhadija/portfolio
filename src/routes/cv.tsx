@@ -7,6 +7,7 @@ import { PageIntro, pageHead } from "@/components/site/ui";
 import { requestCvSignedUrl } from "@/lib/cv";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { useI18n, useLocalizedMeta } from "@/lib/i18n";
+import { trackAnalyticsClick } from "@/lib/analytics";
 
 export const Route = createFileRoute("/cv")({
   head: () =>
@@ -52,13 +53,17 @@ function Cv() {
                 type="button"
                 aria-expanded={isCvVisible}
                 aria-controls="cv-preview"
-                onClick={() => setIsCvVisible((visible) => !visible)}
+                onClick={() => {
+                  if (!isCvVisible) trackAnalyticsClick("cv");
+                  setIsCvVisible((visible) => !visible);
+                }}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground/25 px-6 py-3 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
               >
                 <Eye className="h-4 w-4" /> {isCvVisible ? t.cv.hide : t.cv.show}
               </button>
               <a
                 href={`${cv}${cv.includes("?") ? "&" : "?"}download=${downloadName}`}
+                onClick={() => trackAnalyticsClick("cv")}
                 download={downloadName}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               >

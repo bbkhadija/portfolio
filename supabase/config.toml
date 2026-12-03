@@ -1,0 +1,5 @@
+[functions.certification-document]
+verify_jwt = false
+
+[functions.record-analytics]
+verify_jwt = false

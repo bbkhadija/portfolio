@@ -6,8 +6,7 @@ import { pageHead } from "@/components/site/ui";
 import { contactPhoneQuery, profileQuery, settingsQuery, socialQuery } from "@/lib/queries";
 import { getLinkedInLink } from "@/lib/social";
 import { useI18n, useLocalizedMeta, localizedText } from "@/lib/i18n";
-
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlojjbb";
+import { trackAnalyticsClick } from "@/lib/analytics";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -31,13 +30,15 @@ function Contact() {
     <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.85fr_1.15fr] md:gap-20 md:py-24">
       <div>
         <p className="eyebrow">
-          <span className="text-muted-foreground">06 — </span>{t.contact.eyebrow}
+          <span className="text-muted-foreground">06 — </span>
+          {t.contact.eyebrow}
         </p>
         <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
           {t.contact.titleLead} <span className="italic text-accent">{t.contact.titleAccent}</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-          {localizedText(settings.contact_intro, settings.contact_intro_en, language) || t.contact.description}
+          {localizedText(settings.contact_intro, settings.contact_intro_en, language) ||
+            t.contact.description}
         </p>
 
         <div className="mt-9 space-y-5">
@@ -50,6 +51,7 @@ function Contact() {
                 <p className="eyebrow">{t.contact.email}</p>
                 <a
                   href={`mailto:${profile.email}`}
+                  onClick={() => trackAnalyticsClick("email")}
                   className="mt-1 inline-block break-all text-base font-medium transition-colors hover:text-accent sm:text-lg"
                 >
                   {profile.email}
@@ -88,6 +90,7 @@ function Contact() {
             </h2>
             <a
               href={linkedin.url}
+              onClick={() => trackAnalyticsClick("linkedin")}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t.contact.linkedinAria}
@@ -103,7 +106,7 @@ function Contact() {
       </div>
 
       <div className="md:pt-1">
-        <ContactForm nameLabel={t.contact.fullName} formspreeEndpoint={FORMSPREE_ENDPOINT} />
+        <ContactForm nameLabel={t.contact.fullName} />
       </div>
     </section>
   );

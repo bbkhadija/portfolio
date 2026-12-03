@@ -3,6 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { ContactForm } from "@/components/site/ContactForm";
+import { HeroPortraitCarousel } from "@/components/site/HeroPortraitCarousel";
+import { ProfessionalStatusBadge } from "@/components/site/ProfessionalStatusBadge";
 import { EmptyState, Monogram, Paragraphs, SectionHeading, pageHead } from "@/components/site/ui";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -19,6 +21,8 @@ import {
 import type { PortfolioAchievement, Project } from "@/lib/types";
 import { getPortfolioSkillGroups } from "@/lib/skills";
 import { getPortfolioTools } from "@/lib/tools";
+import { getSocialPlatform } from "@/lib/social";
+import { trackAnalyticsClick } from "@/lib/analytics";
 import { ToolsGrid } from "@/components/site/ToolsGrid";
 import {
   experienceKindLabel,
@@ -58,7 +62,12 @@ function HomeProjectCard({ project }: { project: Project }) {
 
   return (
     <article className="project-card group rounded-xl border border-border bg-background p-3 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-card active:scale-[0.99] sm:p-4">
-      <Link to="/projets/$slug" params={{ slug: project.slug }} className="block">
+      <Link
+        to="/projets/$slug"
+        params={{ slug: project.slug }}
+        onClick={() => trackAnalyticsClick("project", project.slug)}
+        className="block"
+      >
         <div className="aspect-[4/5] overflow-hidden rounded-lg border border-border/70 bg-card">
           {project.cover_url && !imageError ? (
             <img
@@ -231,6 +240,14 @@ function Home() {
     (source, index, sources): source is string => Boolean(source) && sources.indexOf(source) === index,
   );
   const photoSource = photoSources.find((source) => !failedPhotos.includes(source));
+  const heroPhotoSources = [photoSource, profile.hero_photo_2_url?.trim()]
+    .filter(
+      (source, index, sources): source is string =>
+        typeof source === "string" &&
+        source.length > 0 &&
+        !failedPhotos.includes(source) &&
+        sources.indexOf(source) === index,
+    );
   useLocalizedMeta(
     t.home.metaTitle,
     localizedText(settings.seo_description, settings.seo_description_en, language) ||
@@ -281,6 +298,10 @@ function Home() {
             <p className="mt-5 font-display text-2xl italic text-accent sm:text-3xl">
               {localizedText(profile.job_title, profile.job_title_en, language) || t.home.defaultJobTitle}
             </p>
+            <ProfessionalStatusBadge
+              status={profile.professional_status}
+              visible={profile.professional_status_visible}
+            />
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-foreground/85 sm:text-xl">
               {localizedText(profile.tagline, profile.tagline_en, language) || t.home.defaultTagline}
             </p>
@@ -321,13 +342,20 @@ function Home() {
               aria-hidden
             />
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[46%] rounded-b-lg border border-border/70 bg-secondary">
-              {photoSource ? (
-                <img
-                  src={photoSource}
+              {heroPhotoSources.length > 0 ? (
+                <HeroPortraitCarousel
+                  key={heroPhotoSources.join("::")}
+                  images={heroPhotoSources}
                   alt={`${t.home.portraitAlt} ${profile.full_name}`}
-                  fetchPriority="high"
-                  onError={() => setFailedPhotos((failed) => [...failed, photoSource])}
-                  className="h-full w-full object-cover object-center"
+                  carouselLabel={t.home.portraitCarousel}
+                  previousLabel={t.home.previousPortrait}
+                  nextLabel={t.home.nextPortrait}
+                  slideLabel={(slide) => t.home.portraitSlide.replace("{number}", String(slide))}
+                  onImageError={(source) =>
+                    setFailedPhotos((failed) =>
+                      failed.includes(source) ? failed : [...failed, source],
+                    )
+                  }
                 />
               ) : (
                 <Monogram name={profile.full_name} className="h-full w-full" />
@@ -532,6 +560,7 @@ function Home() {
               {profile.email && (
                 <a
                   href={`mailto:${profile.email}`}
+                  onClick={() => trackAnalyticsClick("email")}
                   className="mt-6 inline-block font-medium transition-colors hover:text-accent"
                 >
                   {profile.email}
@@ -543,6 +572,11 @@ function Home() {
                     <li key={social.id}>
                       <a
                         href={social.url}
+                        onClick={() => {
+                          if (getSocialPlatform(social.url) === "linkedin") {
+                            trackAnalyticsClick("linkedin");
+                          }
+                        }}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-accent"

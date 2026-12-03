@@ -14,10 +14,15 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { MaintenancePage } from "@/components/site/MaintenancePage";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider, localizedText, useI18n } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { settingsQuery } from "@/lib/queries";
+import { fallbackSettings } from "@/lib/fallback";
+import { shouldShowMaintenance } from "@/lib/maintenance";
+import { recordPageView } from "@/lib/analytics";
 
 function isAdminArea(pathname: string): boolean {
   return pathname.startsWith("/admin") || pathname === "/reinitialiser-mot-de-passe";
@@ -30,9 +35,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{t.common.pageNotFound}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.common.pageMissing}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.common.pageMissing}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -60,9 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {t.common.errorTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.common.errorDescription}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.common.errorDescription}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -131,9 +132,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("portfolio-theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}if(t==="dark"){document.documentElement.classList.add("dark")}document.documentElement.style.colorScheme=t}catch(e){}})();`,
+          }}
+        />
       </head>
       <body>
         {children}
@@ -148,9 +154,11 @@ function RootComponent() {
   const isAdmin = useRouterState({ select: (s) => isAdminArea(s.location.pathname) });
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider isAdmin={isAdmin}>
-        <RootContent />
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider isAdmin={isAdmin}>
+          <RootContent />
+        </LanguageProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
@@ -158,8 +166,27 @@ function RootComponent() {
 function RootContent() {
   const isAdmin = useRouterState({ select: (s) => isAdminArea(s.location.pathname) });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigationKey = useRouterState({
+    select: (s) =>
+      s.location.state.__TSR_key ??
+      s.location.state.key ??
+      `${s.location.state.__TSR_index}:${s.location.href}`,
+  });
   const { language } = useI18n();
-  const { data: settings } = useQuery(settingsQuery);
+  const { data: settings, isLoading: isSettingsLoading } = useQuery(settingsQuery);
+  const showMaintenance = shouldShowMaintenance(settings?.maintenance_enabled ?? false, pathname);
+  const checkingMaintenance = !isAdmin && !settings && isSettingsLoading;
+  const maintenanceMessage =
+    language === "en"
+      ? settings?.maintenance_message_en || fallbackSettings.maintenance_message_en || ""
+      : settings?.maintenance_message || fallbackSettings.maintenance_message || "";
+
+  useEffect(() => {
+    if (isAdmin || checkingMaintenance || showMaintenance) return;
+    void recordPageView(pathname, navigationKey).catch(() => {
+      console.error("Page view analytics collection failed.");
+    });
+  }, [checkingMaintenance, isAdmin, navigationKey, pathname, showMaintenance]);
 
   useEffect(() => {
     if (!settings) return;
@@ -189,14 +216,22 @@ function RootContent() {
 
   return (
     <>
-      {!isAdmin && <Header />}
+      {!isAdmin && !showMaintenance && !checkingMaintenance && <Header />}
       <main id="contenu">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <div key={pathname} className="page-transition">
-          <Outlet />
+          {checkingMaintenance ? (
+            <div className="grid min-h-[65vh] place-items-center px-5 text-sm text-muted-foreground">
+              {language === "en" ? "Loading…" : "Chargement…"}
+            </div>
+          ) : showMaintenance ? (
+            <MaintenancePage language={language} message={maintenanceMessage} />
+          ) : (
+            <Outlet />
+          )}
         </div>
       </main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && !showMaintenance && !checkingMaintenance && <Footer />}
       <Toaster richColors position="top-center" />
     </>
   );

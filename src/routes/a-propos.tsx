@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { profileQuery } from "@/lib/queries";
 import { Monogram, PageIntro, Paragraphs, pageHead } from "@/components/site/ui";
 import { useI18n, useLocalizedMeta, localizedText } from "@/lib/i18n";
+import { getAboutPhotoSources } from "@/lib/profile-photo";
 
 export const Route = createFileRoute("/a-propos")({
   head: () => pageHead("À propos", "Mon parcours, ma vision du digital, mes valeurs et mes objectifs."),
@@ -17,11 +18,7 @@ function About() {
   const { data: p } = useSuspenseQuery(profileQuery);
   useLocalizedMeta(t.about.metaTitle, t.about.metaDescription);
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
-  const photoSources = [
-    p.about_photo_url?.trim(),
-    p.photo_url?.trim(),
-    "/images/Img_khadija.png",
-  ].filter((source, index, sources): source is string => Boolean(source) && sources.indexOf(source) === index);
+  const photoSources = getAboutPhotoSources(p.about_photo_url);
   const photoSource = photoSources.find((source) => !failedPhotos.includes(source));
   const blocks = [
     {

@@ -1,8 +1,13 @@
+export const PROFESSIONAL_STATUSES = ["employed", "internship", "available", "freelance"] as const;
+export type ProfessionalStatus = (typeof PROFESSIONAL_STATUSES)[number];
+
 export type Profile = {
   id: number;
   full_name: string;
   job_title: string;
   job_title_en?: string | null;
+  professional_status: ProfessionalStatus | null;
+  professional_status_visible: boolean;
   tagline: string | null;
   tagline_en?: string | null;
   short_bio: string | null;
@@ -20,6 +25,7 @@ export type Profile = {
   about_goals: string | null;
   about_goals_en?: string | null;
   photo_url: string | null;
+  hero_photo_2_url: string | null;
   about_photo_url: string | null;
   logo_url: string | null;
   email: string | null;
@@ -40,6 +46,8 @@ export type PublicProfile = Pick<
   | "full_name"
   | "job_title"
   | "job_title_en"
+  | "professional_status"
+  | "professional_status_visible"
   | "tagline"
   | "tagline_en"
   | "short_bio"
@@ -57,6 +65,7 @@ export type PublicProfile = Pick<
   | "about_goals"
   | "about_goals_en"
   | "photo_url"
+  | "hero_photo_2_url"
   | "about_photo_url"
   | "email"
   | "cv_visible"
@@ -72,6 +81,9 @@ export type SiteSettings = {
   og_image_url: string | null;
   show_phone: boolean;
   show_cv_button: boolean;
+  maintenance_enabled: boolean;
+  maintenance_message: string | null;
+  maintenance_message_en: string | null;
   contact_intro: string | null;
   contact_intro_en?: string | null;
   site_title_en?: string | null;
@@ -134,6 +146,116 @@ export type Project = {
   published: boolean;
 };
 
+export type ProjectDraftCoverSource = "none" | "url" | "private";
+export type ProjectDraftImageSource = "published" | "private" | "external";
+
+export type ProjectDraft = {
+  id: string;
+  project_id: string | null;
+  slug: string;
+  title: string;
+  title_en: string | null;
+  category: string;
+  category_en: string | null;
+  project_type: ProjectType;
+  short_description: string | null;
+  short_description_en: string | null;
+  period: string | null;
+  period_en: string | null;
+  cover_source: ProjectDraftCoverSource;
+  cover_url: string | null;
+  cover_private_path: string | null;
+  presentation: string | null;
+  presentation_en: string | null;
+  context: string | null;
+  context_en: string | null;
+  problem: string | null;
+  problem_en: string | null;
+  objectives: string | null;
+  objectives_en: string | null;
+  role: string | null;
+  role_en: string | null;
+  approach: string | null;
+  approach_en: string | null;
+  tools: string | null;
+  tools_en: string | null;
+  achievements: string | null;
+  achievements_en: string | null;
+  results: string | null;
+  results_en: string | null;
+  external_url: string | null;
+  sort_order: number;
+  base_updated_at: string | null;
+  base_project_snapshot: Record<string, unknown> | null;
+  base_gallery_snapshot: unknown[] | null;
+  draft_version: number;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectDraftContent = Pick<
+  ProjectDraft,
+  | "slug"
+  | "title"
+  | "title_en"
+  | "category"
+  | "category_en"
+  | "project_type"
+  | "short_description"
+  | "short_description_en"
+  | "period"
+  | "period_en"
+  | "cover_source"
+  | "cover_url"
+  | "cover_private_path"
+  | "presentation"
+  | "presentation_en"
+  | "context"
+  | "context_en"
+  | "problem"
+  | "problem_en"
+  | "objectives"
+  | "objectives_en"
+  | "role"
+  | "role_en"
+  | "approach"
+  | "approach_en"
+  | "tools"
+  | "tools_en"
+  | "achievements"
+  | "achievements_en"
+  | "results"
+  | "results_en"
+  | "external_url"
+  | "sort_order"
+>;
+
+export type ProjectDraftImage = {
+  id: string;
+  draft_id: string;
+  source_kind: ProjectDraftImageSource;
+  published_image_id: string | null;
+  private_path: string | null;
+  external_url: string | null;
+  alt: string | null;
+  alt_en: string | null;
+  sort_order: number;
+};
+
+export type ProjectDraftImageInsert = Omit<ProjectDraftImage, "id">;
+
+export type ProjectDraftPublicationReceipt = {
+  request_id: string;
+  draft_id: string;
+  draft_version: number;
+  project_id: string;
+  project_slug: string;
+  published_by: string | null;
+  published_at: string;
+};
+
 export type AchievementCategory = "Affiche" | "Logo";
 
 export type PortfolioAchievement = {
@@ -157,6 +279,7 @@ export type ProjectImage = {
   alt: string | null;
   alt_en?: string | null;
   sort_order: number;
+  is_visible: boolean;
 };
 
 export type Education = {
@@ -183,8 +306,24 @@ export type Certification = {
   url: string | null;
   description: string | null;
   description_en?: string | null;
+  document_path?: string | null;
   sort_order: number;
   published: boolean;
+};
+export type LearningResourceType = "file" | "link";
+export type LearningResource = {
+  id: string;
+  title: string;
+  description: string | null;
+  resource_type: LearningResourceType;
+  module: string | null;
+  topic: string | null;
+  skill: string | null;
+  external_url: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  created_at: string;
+  updated_at: string;
 };
 export type ExperienceKind = "experience" | "stage" | "freelance" | "academique" | "responsabilite";
 export type Experience = {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Project } from "@/lib/types";
 import { ArrowUpRight } from "lucide-react";
 import { localizedText, projectTypeLabel, useI18n } from "@/lib/i18n";
+import { trackAnalyticsClick } from "@/lib/analytics";
 
 export function PageIntro({
   eyebrow,
@@ -113,7 +114,12 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   const description = localizedText(project.short_description, project.short_description_en, language);
   return (
     <article className="project-card group rounded-xl border border-border bg-background p-3 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-card active:scale-[0.99] sm:p-4">
-      <Link to="/projets/$slug" params={{ slug: project.slug }} className="block">
+      <Link
+        to="/projets/$slug"
+        params={{ slug: project.slug }}
+        onClick={() => trackAnalyticsClick("project", project.slug)}
+        className="block"
+      >
         <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border/70">
           <ProjectCover project={project} />
         </div>

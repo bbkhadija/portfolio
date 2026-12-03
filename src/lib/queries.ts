@@ -34,7 +34,7 @@ async function single<T>(table: string, fallback: T): Promise<T> {
 }
 
 const PUBLIC_PROFILE_COLUMNS =
-  "id,full_name,job_title,job_title_en,tagline,tagline_en,short_bio,short_bio_en,about_intro,about_intro_en,about_journey,about_journey_en,about_vision,about_vision_en,about_motivation,about_motivation_en,about_values,about_values_en,about_goals,about_goals_en,photo_url,about_photo_url,email,cv_visible";
+  "id,full_name,job_title,job_title_en,professional_status,professional_status_visible,tagline,tagline_en,short_bio,short_bio_en,about_intro,about_intro_en,about_journey,about_journey_en,about_vision,about_vision_en,about_motivation,about_motivation_en,about_values,about_values_en,about_goals,about_goals_en,photo_url,hero_photo_2_url,about_photo_url,email,cv_visible";
 const LEGACY_PUBLIC_PROFILE_COLUMNS =
   "id,full_name,job_title,tagline,short_bio,about_intro,photo_url,email,cv_visible";
 
@@ -43,6 +43,8 @@ const fallbackPublicProfile: PublicProfile = {
   full_name: fb.fallbackProfile.full_name,
   job_title: fb.fallbackProfile.job_title,
   job_title_en: fb.fallbackProfile.job_title_en ?? null,
+  professional_status: fb.fallbackProfile.professional_status,
+  professional_status_visible: fb.fallbackProfile.professional_status_visible,
   tagline: fb.fallbackProfile.tagline,
   tagline_en: fb.fallbackProfile.tagline_en ?? null,
   short_bio: fb.fallbackProfile.short_bio,
@@ -55,6 +57,7 @@ const fallbackPublicProfile: PublicProfile = {
   about_goals: fb.fallbackProfile.about_goals,
   about_intro: fb.fallbackProfile.about_intro,
   photo_url: fb.fallbackProfile.photo_url,
+  hero_photo_2_url: fb.fallbackProfile.hero_photo_2_url,
   about_photo_url: fb.fallbackProfile.about_photo_url,
   email: fb.fallbackProfile.email,
   cv_visible: fb.fallbackProfile.cv_visible,
@@ -69,7 +72,10 @@ async function publicProfile(): Promise<PublicProfile> {
     .eq("id", 1)
     .maybeSingle();
   if (error) {
-    console.warn("[profiles] Extended public columns unavailable; trying the legacy public profile.", error.message);
+    console.warn(
+      "[profiles] Extended public columns unavailable; trying the legacy public profile.",
+      error.message,
+    );
     const legacy = await sb
       .from("profiles")
       .select(LEGACY_PUBLIC_PROFILE_COLUMNS)
@@ -90,11 +96,7 @@ export const profileLogoQuery = queryOptions({
   queryFn: async (): Promise<string | null> => {
     const sb = getSupabase();
     if (!sb) return null;
-    const { data, error } = await sb
-      .from("profiles")
-      .select("logo_url")
-      .eq("id", 1)
-      .maybeSingle();
+    const { data, error } = await sb.from("profiles").select("logo_url").eq("id", 1).maybeSingle();
     if (error) {
       console.error("[profiles.logo_url]", error.message);
       return null;
@@ -124,7 +126,20 @@ export const skillsQuery = queryOptions({
 });
 export const projectsQuery = queryOptions({
   queryKey: ["projects"],
-  queryFn: () => list<Project>("projects", fb.fallbackProjects),
+  queryFn: async (): Promise<Project[]> => {
+    const sb = getSupabase();
+    if (!sb) return fb.fallbackProjects;
+    const { data, error } = await sb
+      .from("projects")
+      .select("*")
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
+    if (error) {
+      console.error("[projects]", error.message);
+      return [];
+    }
+    return (data ?? []) as Project[];
+  },
 });
 export const achievementsQuery = queryOptions({
   queryKey: ["portfolio_achievements"],
@@ -150,7 +165,20 @@ export const educationsQuery = queryOptions({
 });
 export const certificationsQuery = queryOptions({
   queryKey: ["certifications"],
-  queryFn: () => list<Certification>("certifications", fb.fallbackCertifications),
+  queryFn: async (): Promise<Certification[]> => {
+    const sb = getSupabase();
+    if (!sb) return fb.fallbackCertifications.filter((certification) => certification.published);
+    const { data, error } = await sb
+      .from("certifications")
+      .select("*")
+      .eq("published", true)
+      .order("sort_order", { ascending: true });
+    if (error) {
+      console.error("[certifications]", error.message);
+      return [];
+    }
+    return (data ?? []) as Certification[];
+  },
 });
 export const experiencesQuery = queryOptions({
   queryKey: ["experiences"],
@@ -182,11 +210,22 @@ export const projectImagesQuery = (projectId: string) =>
       if (!sb) return [];
       const { data, error } = await sb
         .from("project_images")
-        .select("*")
+        .select("*, projects!project_images_project_id_fkey!inner(published)")
         .eq("project_id", projectId)
+        .eq("is_visible", true)
+        .eq("projects.published", true)
         .order("sort_order");
       if (error) return [];
-      return (data ?? []) as ProjectImage[];
+      return (data ?? []).map((image): ProjectImage => ({
+        id: image.id,
+        project_id: image.project_id,
+        url: image.url,
+        path: image.path,
+        alt: image.alt,
+        alt_en: image.alt_en,
+        sort_order: image.sort_order,
+        is_visible: image.is_visible,
+      }));
     },
   });
 
